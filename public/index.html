@@ -1,29 +1,39 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Unstop Internship Finder</title>
+  <meta charset="utf-8" />
+  <title>Open Unstop for Internships</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="container">
-    <h1>Find Internships</h1>
-    <form id="searchForm">
-      <label>Domain:</label>
-      <input type="text" id="domain" required /><br><br>
+<div class="container">
+  <h1>Open Unstop for Internships</h1>
 
-      <label>Work Type:</label>
-      <select id="workType" required>
-        <option value="remote">Remote</option>
-        <option value="onsite">On-Site</option>
-      </select><br><br>
+  <form id="openForm">
+    <label>Email:</label>
+    <input id="email" type="email" required placeholder="Your Unstop email" />
 
-      <button type="submit">Search</button>
-    </form>
+    <label>Password:</label>
+    <input id="password" type="password" required placeholder="Your password" />
 
-    <h2>Results:</h2>
-    <ul id="results"></ul>
-  </div>
+    <label>Domain / Keyword:</label>
+    <input id="domain" type="text" placeholder="Computer Science" />
 
-  <script src="script.js"></script>
+    <label>Work Type:</label>
+    <select id="workType">
+      <option value="remote">Remote</option>
+      <option value="onsite">On-Site</option>
+    </select>
+
+    <label>Location:</label>
+    <input id="location" type="text" placeholder="Bangalore, Remote, etc." />
+
+    <button type="submit">Open Unstop</button>
+  </form>
+
+  <div id="status"></div>
+</div>
+
+<script src="script.js"></script>
 </body>
 </html>

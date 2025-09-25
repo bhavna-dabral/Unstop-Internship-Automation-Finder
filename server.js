@@ -1,112 +1,79 @@
 const express = require("express");
 const bodyParser = require("body-parser");
-const dotenv = require("dotenv");
 const path = require("path");
 const { chromium } = require("playwright");
-
-dotenv.config();
+const cors = require("cors");
 
 const app = express();
+app.use(cors());
 app.use(bodyParser.json());
-app.use(express.static(path.join(__dirname, "public"))); // serve frontend
+app.use(express.static(path.join(__dirname, "public")));
 
-const email = process.env.UNSTOP_EMAIL;
-const password = process.env.UNSTOP_PASSWORD;
+const PORT = process.env.PORT || 5000;
 
-if (!email || !password) {
-  console.error("❌ Please set UNSTOP_EMAIL and UNSTOP_PASSWORD in your .env file");
-  process.exit(1);
-}
+// Simple endpoint: launches a visible browser for the user with filters
+app.post("/open", async (req, res) => {
+  const { email, password, domain, workType, location } = req.body;
 
-async function searchUnstopInternships(domain, workType) {
-  const browser = await chromium.launch({ headless: false }); // set true to hide browser
-  const page = await browser.newPage();
+  if (!email || !password) {
+    return res.status(400).json({ error: "Email and password are required" });
+  }
 
-  try {
-    console.log("🌐 Opening Unstop login...");
-    await page.goto("https://unstop.com/auth/login", {
-      waitUntil: "domcontentloaded",
-      timeout: 60000,
-    });
+  (async () => {
+    const browser = await chromium.launch({ headless: false }); // visible browser
+    const context = await browser.newContext();
+    const page = await context.newPage();
 
-    // login
-    await page.waitForSelector('input[type="email"]', { timeout: 20000 });
-    await page.fill('input[type="email"]', email);
-    await page.fill('input[type="password"]', password);
-    await Promise.all([
-      page.click('button[type="submit"]'),
-      page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 60000 }),
-    ]);
-    console.log("✅ Logged in!");
+    try {
+      // 1) Go to login page
+      await page.goto("https://unstop.com/auth/login", { waitUntil: "domcontentloaded" });
+      await page.fill('input[type="email"]', email);
+      await page.fill('input[type="password"]', password);
 
-    // internships page
-    await page.goto("https://unstop.com/internships", {
-      waitUntil: "domcontentloaded",
-      timeout: 60000,
-    });
+      // Submit login
+      await Promise.all([
+        page.click('button[type="submit"]'),
+        page.waitForNavigation({ waitUntil: "domcontentloaded" }).catch(() => {}),
+      ]);
 
-    // apply work type filter
-    if (workType.toLowerCase() === "remote") {
-      try {
-        await page.click("text=Remote");
-        console.log("✅ Remote filter applied");
-      } catch {
-        console.log("⚠️ Remote filter not found");
+      // 2) Navigate to internships
+      await page.goto("https://unstop.com/internships", { waitUntil: "domcontentloaded" });
+
+      // 3) Apply work type filter
+      if (workType?.toLowerCase() === "remote") {
+        await page.click("text=Remote").catch(() => {});
+      } else if (workType?.toLowerCase().includes("onsite")) {
+        await page.click("text=On-Site").catch(() => {});
       }
-    } else {
-      try {
-        await page.click("text=On-Site");
-        console.log("✅ On-Site filter applied");
-      } catch {
-        console.log("⚠️ On-Site filter not found");
-      }
-    }
 
-    // apply domain filter
-    if (domain) {
-      try {
-        await page.waitForSelector('input[placeholder*="Search"]', { timeout: 15000 });
+      // 4) Apply domain filter
+      if (domain && domain.trim() !== "") {
         await page.fill('input[placeholder*="Search"]', domain);
-        await page.keyboard.press("Enter");
-        console.log(`🔎 Domain filter applied: ${domain}`);
-      } catch {
-        console.log("⚠️ Could not apply domain filter");
+        await page.keyboard.press("Enter").catch(() => {});
       }
+
+      // 5) Apply location filter
+      if (location && location.trim() !== "") {
+        // Try to click location filter input (may vary by site layout)
+        try {
+          await page.fill('input[placeholder*="Location"]', location);
+          await page.keyboard.press("Enter");
+        } catch {
+          console.log("Location filter input not found; user can filter manually");
+        }
+      }
+
+      // 6) Done: leave browser open for user interaction
+      console.log("Browser opened for user. Filters applied: ", { domain, workType, location });
+    } catch (err) {
+      console.error("Error during automation:", err);
+      try { await browser.close(); } catch {}
     }
+  })();
 
-    // wait for results
-    await page.waitForSelector(".opportunity-card_content__hP00k", { timeout: 20000 });
-
-    // scrape internships
-    const internships = await page.$$eval(
-      ".opportunity-card_content__hP00k",
-      (cards) =>
-        cards.slice(0, 10).map((card) => ({
-          title: card.querySelector("h3")?.innerText || "N/A",
-          company: card.querySelector("h4")?.innerText || "N/A",
-          link: card.querySelector("a")?.href || "#",
-        }))
-    );
-
-    await browser.close();
-    return internships;
-  } catch (err) {
-    console.error("❌ Automation failed:", err.message);
-    await browser.close();
-    return [];
-  }
-}
-
-// API endpoint
-app.post("/search", async (req, res) => {
-  const { domain, workType } = req.body;
-  if (!domain || !workType) {
-    return res.status(400).json({ error: "Please provide both domain and workType" });
-  }
-  const results = await searchUnstopInternships(domain, workType);
-  res.json(results);
+  res.json({ message: "Browser opened. Complete 2FA if required, and interact with Unstop." });
 });
 
-// Start server
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`🚀 Server running at http://localhost:${PORT}`));
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});
