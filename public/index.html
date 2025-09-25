@@ -1,39 +1,67 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>Open Unstop for Internships</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unstop Finder Interactive</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="container">
-  <h1>Open Unstop for Internships</h1>
+  <h1>🚀 Unstop Finder</h1>
 
-  <form id="openForm">
-    <label>Email:</label>
-    <input id="email" type="email" required placeholder="Your Unstop email" />
+  <div class="wizard">
+    <!-- Step 1: Credentials -->
+    <div class="step" id="step1">
+      <h2>Step 1: Enter Credentials</h2>
+      <input id="email" type="email" placeholder="Email" required>
+      <input id="password" type="password" placeholder="Password" required>
+      <button class="next-btn">Next ➡</button>
+    </div>
 
-    <label>Password:</label>
-    <input id="password" type="password" required placeholder="Your password" />
+    <!-- Step 2: Domain & Location -->
+    <div class="step hidden" id="step2">
+      <h2>Step 2: Select Domain & Location</h2>
+      <input id="domain" list="domains" placeholder="Domain">
+      <datalist id="domains">
+        <option value="Computer Science">
+        <option value="Mechanical">
+        <option value="Marketing">
+        <option value="Finance">
+      </datalist>
 
-    <label>Domain / Keyword:</label>
-    <input id="domain" type="text" placeholder="Computer Science" />
+      <input id="location" list="locations" placeholder="Location">
+      <datalist id="locations">
+        <option value="Remote">
+        <option value="Bangalore">
+        <option value="Delhi">
+        <option value="Mumbai">
+      </datalist>
 
-    <label>Work Type:</label>
-    <select id="workType">
-      <option value="remote">Remote</option>
-      <option value="onsite">On-Site</option>
-    </select>
+      <button class="prev-btn">⬅ Back</button>
+      <button class="next-btn">Next ➡</button>
+    </div>
 
-    <label>Location:</label>
-    <input id="location" type="text" placeholder="Bangalore, Remote, etc." />
+    <!-- Step 3: Work Type & Job/Internship -->
+    <div class="step hidden" id="step3">
+      <h2>Step 3: Work Type & Type</h2>
+      <select id="workType">
+        <option value="remote">Remote</option>
+        <option value="onsite">On-Site</option>
+      </select>
 
-    <button type="submit">Open Unstop</button>
-  </form>
+      <select id="type">
+        <option value="internships">Internships</option>
+        <option value="jobs">Jobs</option>
+      </select>
 
-  <div id="status"></div>
+      <button class="prev-btn">⬅ Back</button>
+      <button id="openBtn">Open Unstop 🚀</button>
+    </div>
+  </div>
+
+  <div id="status" class="status"></div>
 </div>
-
 <script src="script.js"></script>
 </body>
 </html>

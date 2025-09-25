@@ -1,7 +1,12 @@
-body { font-family: Arial, sans-serif; background:#f0f2f5; margin:0; padding:0; }
-.container { max-width:600px; margin:40px auto; background:white; padding:20px; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.1);}
-h1 { text-align:center; }
-input, select, button { width:100%; padding:10px; margin-top:8px; border-radius:5px; border:1px solid #ccc; box-sizing:border-box;}
-button { background:#007bff; color:white; border:none; cursor:pointer; margin-top:12px;}
+body { font-family: 'Segoe UI', sans-serif; background:#f0f4f8; margin:0; padding:0; }
+.container { max-width:500px; margin:50px auto; background:#fff; padding:25px; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.1); }
+h1 { text-align:center; color:#007bff; }
+h2 { color:#333; margin-bottom:15px; }
+input, select, button { width:100%; padding:12px; margin:8px 0; border-radius:8px; border:1px solid #ccc; box-sizing:border-box;}
+button { background:#007bff; color:white; border:none; cursor:pointer; transition:0.3s;}
 button:hover { background:#0056b3; }
-#status { margin-top:12px; padding:8px; background:#eef6ff; border-radius:5px; }
+.hidden { display:none; }
+.status { margin-top:15px; padding:12px; background:#eef6ff; border-radius:8px; color:#333; }
+.next-btn, .prev-btn { width:48%; display:inline-block; margin-top:10px; }
+.prev-btn { background:#6c757d; }
+.prev-btn:hover { background:#495057; }
