@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Unstop Internship Finder</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Find Internships</h1>
+    <form id="searchForm">
+      <label>Domain:</label>
+      <input type="text" id="domain" required /><br><br>
+
+      <label>Work Type:</label>
+      <select id="workType" required>
+        <option value="remote">Remote</option>
+        <option value="onsite">On-Site</option>
+      </select><br><br>
+
+      <button type="submit">Search</button>
+    </form>
+
+    <h2>Results:</h2>
+    <ul id="results"></ul>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
